@@ -1,0 +1,41 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# Runtime data
+data/*.db
+data/*.db-*
+server.log
+pytest.log
+
+# Browser automation
+node_modules/
+.tmp_vendor/
+playwright-report/
+test-results/
+
+# Scratch files used while building the initial showcase
+_inspect*.py
+_debug*.py
+_smoke.py
+docs/screenshots/_*.png
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

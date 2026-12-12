@@ -1,0 +1,1 @@
+"""WishBoard test package."""

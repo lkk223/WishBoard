@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Luma — Simple plans for growing teams</title>
+  <style>
+    :root {
+      --ink: #171a15;
+      --muted: #687064;
+      --paper: #f3efe6;
+      --card: #fbf9f3;
+      --line: #ddd7c9;
+      --lime: #d8ff57;
+      --green: #315d3b;
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(1100px 480px at 82% -12%, rgba(216,255,87,.32), transparent 58%),
+        var(--paper);
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    button { font: inherit; }
+    .page { width: min(1120px, 100%); margin: 0 auto; padding: 0 22px 32px; }
+    .nav {
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid rgba(23,26,21,.1);
+    }
+    .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; letter-spacing: -.04em; font-size: 21px; }
+    .brand-mark {
+      width: 24px; height: 24px; border-radius: 8px;
+      background: var(--ink); color: var(--lime);
+      display: grid; place-items: center;
+      font-size: 15px; line-height: 1;
+      transform: rotate(-7deg);
+    }
+    .navlinks { display: flex; align-items: center; gap: 22px; color: var(--muted); font-size: 12px; font-weight: 650; }
+    .navlinks a { color: inherit; text-decoration: none; }
+    .navlinks a:hover { color: var(--ink); }
+    .navcta {
+      border: 1px solid var(--ink); background: transparent; border-radius: 999px;
+      padding: 8px 14px; font-size: 12px; font-weight: 700; cursor: pointer;
+      transition: background .2s, color .2s, transform .2s;
+    }
+    .navcta:hover { background: var(--ink); color: var(--lime); transform: translateY(-1px); }
+    .hero { padding: 34px 0 24px; text-align: center; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 5px 10px; border: 1px solid rgba(23,26,21,.16); border-radius: 999px;
+      color: #4c5547; font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+      background: rgba(251,249,243,.6);
+    }
+    .eyebrow i { width: 6px; height: 6px; border-radius: 50%; background: #6b8e23; box-shadow: 0 0 0 3px rgba(107,142,35,.12); }
+    h1 {
+      max-width: 670px; margin: 18px auto 10px;
+      font-size: clamp(30px, 5vw, 55px); line-height: .99; letter-spacing: -.055em;
+      font-weight: 850;
+    }
+    h1 em { font-family: Georgia, "Times New Roman", serif; font-weight: 500; color: var(--green); }
+    .lede { max-width: 460px; margin: 0 auto; color: var(--muted); font-size: 12.5px; line-height: 1.65; }
+    .billing {
+      width: fit-content; margin: 18px auto 0; padding: 4px;
+      display: flex; gap: 3px; background: #e8e3d7; border-radius: 999px;
+    }
+    .billing button {
+      border: 0; border-radius: 999px; background: transparent; cursor: pointer;
+      padding: 7px 13px; color: #697061; font-size: 11.5px; font-weight: 750;
+      transition: background .2s, color .2s, box-shadow .2s;
+    }
+    .billing button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 2px 10px rgba(26,28,22,.1); }
+    .billing span { font-size: 9.5px; color: #426b26; background: #e5f5bb; border-radius: 999px; padding: 3px 6px; margin-left: 3px; }
+    .plans {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 11px; align-items: stretch; margin-top: 26px;
+    }
+    .plan {
+      position: relative; display: flex; flex-direction: column;
+      min-width: 0; padding: 17px; border: 1px solid var(--line); border-radius: var(--radius);
+      background: rgba(251,249,243,.78); box-shadow: 0 8px 30px rgba(27,30,22,.035);
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .plan:hover { transform: translateY(-3px); box-shadow: 0 16px 36px rgba(27,30,22,.09); }
+    .plan.popular { background: var(--ink); color: #f7f4ea; border-color: var(--ink); }
+    .popular-tag {
+      position: absolute; top: -8px; right: 12px; background: var(--lime); color: var(--ink);
+      border-radius: 999px; padding: 3px 8px; font-size: 8.5px; font-weight: 850; letter-spacing: .08em;
+    }
+    .plan-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .plan-name { font-size: 12px; font-weight: 800; letter-spacing: .01em; }
+    .plan-icon {
+      width: 24px; height: 24px; border-radius: 8px; display: grid; place-items: center;
+      background: #ebe6db; color: var(--ink); font-size: 12px;
+    }
+    .popular .plan-icon { background: #2a2f26; color: var(--lime); }
+    .price { display: flex; align-items: baseline; gap: 3px; margin: 12px 0 1px; }
+    .price strong { font-size: clamp(26px, 4vw, 38px); line-height: 1; letter-spacing: -.05em; font-weight: 820; }
+    .price sup { font-size: 14px; font-weight: 700; top: -1.2em; }
+    .price span { color: var(--muted); font-size: 10px; font-weight: 600; }
+    .popular .price span, .popular .plan-copy, .popular .feature-list { color: #aeb5aa; }
+    .plan-copy { min-height: 28px; margin: 6px 0 14px; color: var(--muted); font-size: 10.5px; line-height: 1.5; }
+    .plan-button {
+      width: 100%; padding: 9px 10px; border-radius: 10px; cursor: pointer;
+      border: 1px solid var(--ink); background: transparent; color: var(--ink);
+      font-size: 11px; font-weight: 800; transition: transform .2s, background .2s, color .2s;
+    }
+    .plan-button:hover { transform: translateY(-1px); background: var(--ink); color: var(--lime); }
+    .popular .plan-button { background: var(--lime); border-color: var(--lime); }
+    .popular .plan-button:hover { background: #e4ff8f; color: var(--ink); }
+    .feature-list { list-style: none; margin: 16px 0 0; padding: 14px 0 0; border-top: 1px solid var(--line); display: grid; gap: 8px; color: #525a4f; font-size: 10px; }
+    .popular .feature-list { border-color: #353a33; }
+    .feature-list li { display: flex; gap: 7px; align-items: flex-start; line-height: 1.35; }
+    .tick { color: #54732e; font-weight: 900; line-height: 1.1; }
+    .popular .tick { color: var(--lime); }
+    .footnote { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 20px; margin: 20px 0 0; color: #7a8075; font-size: 9.5px; }
+    .footnote span::before { content: "✓"; color: #5e7e36; margin-right: 5px; font-weight: 800; }
+    .toast {
+      position: fixed; left: 50%; bottom: 20px; z-index: 20;
+      transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+      max-width: calc(100% - 32px); padding: 10px 15px; border-radius: 999px;
+      background: var(--ink); color: #f8f5ed; font-size: 11px; font-weight: 650;
+      box-shadow: 0 12px 35px rgba(18,20,16,.25); transition: opacity .24s, transform .24s;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    @media (max-width: 720px) {
+      .page { padding-inline: 16px; }
+      .navlinks a { display: none; }
+      .hero { padding-top: 26px; }
+      .plans { gap: 7px; margin-top: 20px; }
+      .plan { padding: 11px; border-radius: 13px; }
+      .plan-copy { min-height: 30px; font-size: 9px; margin-bottom: 10px; }
+      .feature-list { font-size: 8.5px; padding-top: 10px; margin-top: 12px; gap: 6px; }
+      .plan-icon { display: none; }
+      .popular-tag { right: 8px; font-size: 7px; }
+    }
+    @media (max-width: 420px) {
+      .plans { grid-template-columns: 1fr; }
+      .plan-copy { min-height: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <nav class="nav" aria-label="Main">
+      <div class="brand"><span class="brand-mark">✳</span> luma</div>
+      <div class="navlinks">
+        <a href="#plans">Product</a>
+        <a href="#plans">Customers</a>
+        <a href="#plans">Changelog</a>
+      </div>
+      <button class="navcta" type="button" data-plan="Free workspace">Start free</button>
+    </nav>
+
+    <header class="hero">
+      <div class="eyebrow"><i></i> Simple pricing · no surprises</div>
+      <h1>Plans that scale with your <em>best work.</em></h1>
+      <p class="lede">Everything a focused team needs to plan, publish and learn — without seat-fee anxiety.</p>
+      <div class="billing" role="group" aria-label="Billing cycle">
+        <button type="button" id="billing-monthly" aria-pressed="true">Monthly</button>
+        <button type="button" id="billing-annual" aria-pressed="false">Annual <span>−20%</span></button>
+      </div>
+    </header>
+
+    <section class="plans" id="plans" aria-label="Pricing plans">
+      <article class="plan">
+        <div class="plan-head"><span class="plan-name">Starter</span><span class="plan-icon" aria-hidden="true">◇</span></div>
+        <div class="price"><sup>$</sup><strong data-monthly="12" data-annual="9">12</strong><span>/ seat / mo</span></div>
+        <p class="plan-copy">For small teams finding their rhythm.</p>
+        <button class="plan-button" type="button" data-plan="Starter">Choose Starter</button>
+        <ul class="feature-list">
+          <li><span class="tick">✓</span> 3 projects</li>
+          <li><span class="tick">✓</span> 10 GB storage</li>
+          <li><span class="tick">✓</span> Email support</li>
+        </ul>
+      </article>
+
+      <article class="plan popular">
+        <span class="popular-tag">MOST POPULAR</span>
+        <div class="plan-head"><span class="plan-name">Growth</span><span class="plan-icon" aria-hidden="true">✳</span></div>
+        <div class="price"><sup>$</sup><strong data-monthly="29" data-annual="23">29</strong><span>/ seat / mo</span></div>
+        <p class="plan-copy">For teams ready to ship a little faster.</p>
+        <button class="plan-button" type="button" data-plan="Growth">Choose Growth</button>
+        <ul class="feature-list">
+          <li><span class="tick">✓</span> Unlimited projects</li>
+          <li><span class="tick">✓</span> 100 GB storage</li>
+          <li><span class="tick">✓</span> Priority support</li>
+        </ul>
+      </article>
+
+      <article class="plan">
+        <div class="plan-head"><span class="plan-name">Scale</span><span class="plan-icon" aria-hidden="true">◎</span></div>
+        <div class="price"><sup>$</sup><strong data-monthly="79" data-annual="63">79</strong><span>/ seat / mo</span></div>
+        <p class="plan-copy">For orgs with serious momentum.</p>
+        <button class="plan-button" type="button" data-plan="Scale">Choose Scale</button>
+        <ul class="feature-list">
+          <li><span class="tick">✓</span> SSO &amp; audit logs</li>
+          <li><span class="tick">✓</span> 1 TB storage</li>
+          <li><span class="tick">✓</span> Dedicated partner</li>
+        </ul>
+      </article>
+    </section>
+
+    <div class="footnote"><span>14-day trial</span><span>No credit card</span><span>Cancel anytime</span></div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    (function () {
+      const monthly = document.getElementById('billing-monthly');
+      const annual = document.getElementById('billing-annual');
+      const prices = document.querySelectorAll('.price strong');
+      const toast = document.getElementById('toast');
+      let toastTimer;
+      let cycle = 'monthly';
+
+      function announce(message) {
+        toast.textContent = message;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
+      }
+
+      function setCycle(next) {
+        cycle = next;
+        const isAnnual = next === 'annual';
+        monthly.setAttribute('aria-pressed', String(!isAnnual));
+        annual.setAttribute('aria-pressed', String(isAnnual));
+        prices.forEach((price) => {
+          price.textContent = isAnnual ? price.dataset.annual : price.dataset.monthly;
+        });
+        announce(isAnnual ? 'Annual billing selected — 20% saved.' : 'Monthly billing selected.');
+      }
+
+      monthly.addEventListener('click', () => setCycle('monthly'));
+      annual.addEventListener('click', () => setCycle('annual'));
+
+      document.querySelectorAll('[data-plan]').forEach((button) => {
+        button.addEventListener('click', () => {
+          announce(button.dataset.plan + ' selected · ' + (cycle === 'annual' ? 'billed annually' : 'billed monthly') + '.');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

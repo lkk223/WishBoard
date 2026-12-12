@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ece7dc">
+  <meta
+    name="description"
+    content="WishBoard — 左边随手画，右边直接出结果。万能 AI 交互白板，没有聊天框，也不写提示词。"
+  >
+  <title>WishBoard — 万能 AI 交互白板</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/static/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/caveat-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/caveat-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/vendor/katex.min.css">
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="m14.6 5.4 4 4M4.8 19.2l1-4.2L16.3 4.5a1.4 1.4 0 0 1 2 0l1.2 1.2a1.4 1.4 0 0 1 0 2L9 18.2l-4.2 1Z"/><path d="m15.5 6.5 2 2"/></symbol>
+    <symbol id="i-highlighter" viewBox="0 0 24 24"><path d="m8 15.5 7.6-9.3 2.7 2.2L10.7 18H7.3l.7-2.5Z"/><path d="m5 21 15 .1M8.8 12.3l3 2.4"/></symbol>
+    <symbol id="i-rect" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="13" rx="1.5"/></symbol>
+    <symbol id="i-ellipse" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.8"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M9 5h10v10"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 4.5h14v10.2L14.7 19H5V4.5Z"/><path d="M19 14.7h-4.3V19"/><path d="M8 8.5h8M8 11.7h5.5"/></symbol>
+    <symbol id="i-eraser" viewBox="0 0 24 24"><path d="m4.8 14.8 6.5-8.2a2 2 0 0 1 2.8-.2l4.8 3.8a2 2 0 0 1 .3 2.8l-5.9 7.4H8.1l-3.3-2.7a2 2 0 0 1 0-2.9Z"/><path d="m10 17.3 5.8-7.4M12.8 20.5H21"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8.8 12.8V6.7a1.4 1.4 0 0 1 2.8 0v4.5-6.6a1.4 1.4 0 0 1 2.8 0v6.6-5.3a1.4 1.4 0 0 1 2.8 0v6.5-3.1a1.4 1.4 0 0 1 2.8 0v5.1c0 3.2-2.2 5.6-5.4 5.6h-1.9c-1.8 0-3-.7-4.1-2L5.2 14.7a1.5 1.5 0 0 1 2.3-1.9l1.3 1.5"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="m8 7-4 4 4 4"/><path d="M4.5 11H14a5.5 5.5 0 0 1 0 11h-2"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="m16 7 4 4-4 4"/><path d="M19.5 11H10a5.5 5.5 0 0 0 0 11h2"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></symbol>
+    <symbol id="i-layout" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 9h17M8 9v10"/></symbol>
+    <symbol id="i-formula" viewBox="0 0 24 24"><path d="M17.5 5H7.2l4.7 6.9L7 19h10.5"/><path d="M15.5 5c0 2 .8 3 2.4 3M15.5 19c0-2 .8-3 2.4-3"/></symbol>
+    <symbol id="i-diagram" viewBox="0 0 24 24"><rect x="3.5" y="4" width="6" height="5" rx="1"/><rect x="14.5" y="4" width="6" height="5" rx="1"/><rect x="9" y="15" width="6" height="5" rx="1"/><path d="M6.5 9v3h11V9M12 12v3"/></symbol>
+    <symbol id="i-notes" viewBox="0 0 24 24"><path d="M6 3.5h12v17H6z"/><path d="M9 8h6M9 12h6M9 16h3.5"/><path d="M6 6.5H4v14h12v-2"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.1-5.4L4 8.7"/><path d="M4 4v4.7h4.7M12 7.5V12l3.2 2"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5V4Z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M13 4h7v7M20 4 11 13"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 6.8"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="m4 20 .8-4L16.3 4.5l3.2 3.2L8 19.2 4 20Z"/><path d="m14.8 6 3.2 3.2"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2.8c.7 5.6 3.6 8.5 9.2 9.2-5.6.7-8.5 3.6-9.2 9.2-.7-5.6-3.6-8.5-9.2-9.2 5.6-.7 8.5-3.6 9.2-9.2Z"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.8 12s3.4-6 9.2-6 9.2 6 9.2 6-3.4 6-9.2 6-9.2-6-9.2-6Z"/><circle cx="12" cy="12" r="2.6"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6M16 6l6 6-6 6M13.5 4l-3 16"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m5 17 5-5 3.5 3.5 2.5-2.5 3 4"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v4.5M12 17.2v.1"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 6v5h-5M4 18v-5h5"/><path d="M18.2 9a7 7 0 0 0-11.7-2L4 11M5.8 15a7 7 0 0 0 11.7 2l2.5-4"/></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v13c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-13"/><path d="M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.2l3.4 2"/></symbol>
+    <symbol id="i-command" viewBox="0 0 24 24"><path d="M9 8V6a2.5 2.5 0 1 0-2.5 2.5H9Zm0 0h6m-6 0v8m6-8V6a2.5 2.5 0 1 1 2.5 2.5H15Zm0 0v8m0 0H9m6 0v2a2.5 2.5 0 1 0 2.5-2.5H15Zm-6 0v2a2.5 2.5 0 1 1-2.5-2.5H9Z"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+  </svg>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="WishBoard 首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M16 3.5c1 7.4 4.8 11.2 12.2 12.2C20.8 16.7 17 20.5 16 27.9 15 20.5 11.2 16.7 3.8 15.7 11.2 14.7 15 10.9 16 3.5Z" fill="currentColor"/><circle cx="25.8" cy="6.2" r="2.1" fill="currentColor" opacity=".55"/></svg>
+        </span>
+        <span class="brand-copy">
+          <strong>WishBoard</strong>
+          <small>万能 AI 交互白板</small>
+        </span>
+      </a>
+
+      <nav class="preset-nav" aria-label="灵感白板">
+        <span class="preset-nav-label">灵感白板 <i></i></span>
+        <div class="preset-list" id="presetList">
+          <button class="preset-card" type="button" data-preset="sketch-to-ui" data-accent="#5b61f6">
+            <span class="preset-card-index">01</span>
+            <span class="preset-card-icon"><svg class="icon"><use href="#i-layout"></use></svg></span>
+            <span class="preset-card-copy"><strong>草图变网页</strong><small>SaaS 定价页</small></span>
+          </button>
+          <button class="preset-card" type="button" data-preset="math-compound" data-accent="#178a6b">
+            <span class="preset-card-index">02</span>
+            <span class="preset-card-icon"><svg class="icon"><use href="#i-formula"></use></svg></span>
+            <span class="preset-card-copy"><strong>手写公式演算</strong><small>复利终值</small></span>
+          </button>
+          <button class="preset-card" type="button" data-preset="rough-to-architecture" data-accent="#b46a15">
+            <span class="preset-card-index">03</span>
+            <span class="preset-card-icon"><svg class="icon"><use href="#i-diagram"></use></svg></span>
+            <span class="preset-card-copy"><strong>乱线变架构图</strong><small>订单系统</small></span>
+          </button>
+          <button class="preset-card" type="button" data-preset="sticky-to-minutes" data-accent="#bd4d72">
+            <span class="preset-card-index">04</span>
+            <span class="preset-card-icon"><svg class="icon"><use href="#i-notes"></use></svg></span>
+            <span class="preset-card-copy"><strong>脑暴变纪要</strong><small>引导优化复盘</small></span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="mode-switch" id="modeSwitch" data-mode="demo" role="group" aria-label="运行模式">
+          <span class="mode-thumb" aria-hidden="true"></span>
+          <button type="button" data-mode="demo" class="is-active" aria-pressed="true"><i></i>DEMO</button>
+          <button type="button" data-mode="live" aria-pressed="false"><i></i>LIVE</button>
+        </div>
+        <button class="btn-archive" id="archiveButton" type="button" aria-haspopup="dialog">
+          <svg class="icon"><use href="#i-history"></use></svg>
+          <span>快照库</span>
+          <b id="snapshotCount">0</b>
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="board-panel" aria-label="手绘白板">
+        <div class="board-topbar">
+          <div class="board-heading">
+            <span class="board-number">01</span>
+            <div>
+              <div class="board-title-row"><h2 id="boardTitle">未命名白板</h2><span class="sample-badge" id="sampleBadge" hidden><i></i><span id="sampleBadgeText">示例就位</span></span></div>
+              <span class="board-subtitle">HAND-DRAWN CANVAS · 本地画布</span>
+            </div>
+          </div>
+          <div class="board-meta">
+            <span class="board-status"><i></i><span id="boardStatus">可绘制</span></span>
+            <button class="icon-button subtle" id="clearButton" type="button" title="清空画布" aria-label="清空画布">
+              <svg class="icon"><use href="#i-trash"></use></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="boardCanvas" aria-label="手绘白板画布"></canvas>
+
+          <div class="draw-toolbar" role="toolbar" aria-label="绘图工具">
+            <button class="tool-button is-active" data-tool="pen" type="button" title="画笔 · P" aria-label="画笔"><svg class="icon"><use href="#i-pen"></use></svg></button>
+            <button class="tool-button" data-tool="highlighter" type="button" title="荧光笔 · H" aria-label="荧光笔"><svg class="icon"><use href="#i-highlighter"></use></svg></button>
+            <span class="tool-divider"></span>
+            <button class="tool-button" data-tool="rect" type="button" title="矩形 · R" aria-label="矩形"><svg class="icon"><use href="#i-rect"></use></svg></button>
+            <button class="tool-button" data-tool="ellipse" type="button" title="圆形 · O" aria-label="圆形"><svg class="icon"><use href="#i-ellipse"></use></svg></button>
+            <button class="tool-button" data-tool="arrow" type="button" title="箭头 · A" aria-label="箭头"><svg class="icon"><use href="#i-arrow"></use></svg></button>
+            <button class="tool-button" data-tool="note" type="button" title="文字便签 · N" aria-label="文字便签"><svg class="icon"><use href="#i-note"></use></svg></button>
+            <span class="tool-divider"></span>
+            <button class="tool-button" data-tool="eraser" type="button" title="橡皮擦 · E" aria-label="橡皮擦"><svg class="icon"><use href="#i-eraser"></use></svg></button>
+            <button class="tool-button" data-tool="hand" type="button" title="拖拽画布 · V（空格也可）" aria-label="拖拽画布"><svg class="icon"><use href="#i-hand"></use></svg></button>
+            <span class="tool-divider"></span>
+            <button class="tool-button" id="undoButton" type="button" title="撤销 · ⌘Z" aria-label="撤销" disabled><svg class="icon"><use href="#i-undo"></use></svg></button>
+            <button class="tool-button" id="redoButton" type="button" title="重做 · ⇧⌘Z" aria-label="重做" disabled><svg class="icon"><use href="#i-redo"></use></svg></button>
+          </div>
+
+          <div class="board-intro" id="boardIntro">
+            <svg class="intro-doodle" viewBox="0 0 220 120" aria-hidden="true">
+              <path d="M9 87c30-39 57-57 93-53 22 2 31 17 49 18 19 1 33-8 54-31" />
+              <path d="m193 15 14 5-6 14" />
+              <path d="M28 31c4-7 9-10 16-9M169 89c7 2 13 1 19-3M79 101c6 2 12 1 17-2" />
+            </svg>
+            <span class="intro-kicker"><i></i> THE CANVAS IS THE PROMPT</span>
+            <h3>随手画两笔，<br><em>右边直接出结果。</em></h3>
+            <p>不用写提示词，也不和聊天框拉扯。草图、公式、方框和便签，就是你给 WishBoard 的全部输入。</p>
+            <div class="intro-steps">
+              <span><b>01</b> 画点什么</span>
+              <span class="intro-step-line"></span>
+              <span><b>02</b> 选择意图</span>
+              <span class="intro-step-line"></span>
+              <span><b>03</b> 收下结果</span>
+            </div>
+            <div class="intro-pointer">
+              <span>或从顶部挑一个灵感案例</span>
+              <svg viewBox="0 0 52 18" aria-hidden="true"><path d="M1 9h47M41 2l8 7-8 7"/></svg>
+            </div>
+          </div>
+
+          <div class="sample-note" id="sampleNote" hidden>
+            <span class="sample-note-label">灵感白板</span>
+            <strong id="sampleNoteTitle">草图变网页</strong>
+            <span class="sample-note-hint">点击右侧对应意图 →</span>
+            <button type="button" id="dismissSampleNote" aria-label="关闭提示"><svg class="icon"><use href="#i-close"></use></svg></button>
+          </div>
+
+          <div class="style-dock" id="styleDock">
+            <span class="style-label" id="styleLabel">INK</span>
+            <div class="swatch-row" id="colorRow" role="group" aria-label="颜色"></div>
+            <span class="style-divider"></span>
+            <div class="size-row" id="sizeRow" role="group" aria-label="笔触粗细">
+              <button class="size-button" type="button" data-size="0" aria-label="细"><i></i></button>
+              <button class="size-button is-active" type="button" data-size="1" aria-label="中"><i></i></button>
+              <button class="size-button" type="button" data-size="2" aria-label="粗"><i></i></button>
+            </div>
+          </div>
+
+          <div class="zoom-dock" role="group" aria-label="画布缩放">
+            <button type="button" id="zoomOutButton" aria-label="缩小"><svg class="icon"><use href="#i-minus"></use></svg></button>
+            <button type="button" id="zoomValueButton" title="重置到 100%" class="zoom-value">100%</button>
+            <button type="button" id="zoomInButton" aria-label="放大"><svg class="icon"><use href="#i-plus"></use></svg></button>
+            <span class="zoom-divider"></span>
+            <button type="button" id="fitButton" title="适应内容" aria-label="适应内容"><svg class="icon"><use href="#i-fit"></use></svg></button>
+          </div>
+
+          <div class="canvas-toast" id="canvasToast" hidden></div>
+        </div>
+
+        <footer class="board-footer">
+          <div class="key-hints">
+            <span><kbd>P</kbd> 画笔</span>
+            <span><kbd>N</kbd> 便签</span>
+            <span><kbd>Space</kbd> 拖拽</span>
+            <span><kbd>⌘</kbd><kbd>Z</kbd> 撤销</span>
+          </div>
+          <span class="board-safe"><svg class="icon"><use href="#i-lock"></use></svg> 画布默认只在本机处理</span>
+        </footer>
+      </section>
+
+      <section class="intent-rail" aria-label="许愿动作">
+        <div class="rail-heading">
+          <span>WISH</span>
+          <i></i>
+          <small>选一个意图<br>不用打提示词</small>
+        </div>
+
+        <div class="wish-stack">
+          <button class="wish-button" data-action="ui" type="button" style="--accent:#5b61f6;--accent-soft:#ecebff">
+            <span class="wish-top"><span class="wish-index">01</span><span class="wish-icon"><svg class="icon"><use href="#i-layout"></use></svg></span></span>
+            <span class="wish-title">生成<br>交互原型</span>
+            <span class="wish-en">Sketch → UI</span>
+            <span class="wish-arrow"><svg class="icon"><use href="#i-arrow-right"></use></svg></span>
+          </button>
+          <button class="wish-button" data-action="math" type="button" style="--accent:#178a6b;--accent-soft:#e6f4ee">
+            <span class="wish-top"><span class="wish-index">02</span><span class="wish-icon"><svg class="icon"><use href="#i-formula"></use></svg></span></span>
+            <span class="wish-title">识别公式<br>并演算</span>
+            <span class="wish-en">Ink → LaTeX</span>
+            <span class="wish-arrow"><svg class="icon"><use href="#i-arrow-right"></use></svg></span>
+          </button>
+          <button class="wish-button" data-action="diagram" type="button" style="--accent:#b46a15;--accent-soft:#f9ecda">
+            <span class="wish-top"><span class="wish-index">03</span><span class="wish-icon"><svg class="icon"><use href="#i-diagram"></use></svg></span></span>
+            <span class="wish-title">整理为<br>标准图表</span>
+            <span class="wish-en">Rough → Mermaid</span>
+            <span class="wish-arrow"><svg class="icon"><use href="#i-arrow-right"></use></svg></span>
+          </button>
+          <button class="wish-button" data-action="notes" type="button" style="--accent:#bd4d72;--accent-soft:#fbe8ee">
+            <span class="wish-top"><span class="wish-index">04</span><span class="wish-icon"><svg class="icon"><use href="#i-notes"></use></svg></span></span>
+            <span class="wish-title">沉淀为<br>会议纪要</span>
+            <span class="wish-en">Stickies → Actions</span>
+            <span class="wish-arrow"><svg class="icon"><use href="#i-arrow-right"></use></svg></span>
+          </button>
+        </div>
+
+        <div class="rail-poster" aria-hidden="true">
+          <span class="rail-poster-kicker">NO CHAT INPUT <i></i></span>
+          <div class="rail-poster-number"><strong>0</strong><span>字提示词</span></div>
+          <p>画布，就是<br>你全部的输入。</p>
+          <svg class="rail-poster-doodle" viewBox="0 0 80 54"><path d="M8 38c17-3 26-11 34-26M42 7l7 3-4 8M56 43l5-6 7 4M13 12l4 4-5 4"/></svg>
+        </div>
+
+        <div class="rail-foot">
+          <span class="rail-foot-spark"><svg class="icon"><use href="#i-spark"></use></svg></span>
+          <p>白板即许愿池<br><strong>没有聊天框。</strong></p>
+        </div>
+      </section>
+
+      <aside class="result-panel" aria-label="结果工作台">
+        <header class="result-head">
+          <div>
+            <div class="result-kicker-row">
+              <span class="mode-pill" id="modePill"><i></i><span id="modePillText">DEMO MODE</span></span>
+              <span class="result-state-copy" id="resultStateCopy">OFFLINE · READY</span>
+            </div>
+            <h2>结果工作台 <span class="result-slash">/</span> <em>OUTPUT</em></h2>
+          </div>
+          <div class="result-head-actions">
+            <button class="icon-button" id="panelHistoryButton" type="button" title="打开快照库" aria-label="打开快照库">
+              <svg class="icon"><use href="#i-history"></use></svg>
+              <span class="button-dot" id="panelHistoryDot" hidden></span>
+            </button>
+            <button class="icon-button" id="saveSnapshotButton" type="button" title="保存当前结果到快照库" aria-label="保存当前结果到快照库" disabled>
+              <svg class="icon"><use href="#i-save"></use></svg>
+            </button>
+          </div>
+        </header>
+
+        <section class="status-board" aria-label="生成状态">
+          <div class="stage-track" id="stageTrack">
+            <div class="stage-item" data-stage="capture">
+              <span class="stage-dot">01</span>
+              <span class="stage-copy"><b>截取画布</b><small>CAPTURE</small></span>
+            </div>
+            <div class="stage-item" data-stage="vision">
+              <span class="stage-dot">02</span>
+              <span class="stage-copy"><b>视觉理解</b><small>VISION</small></span>
+            </div>
+            <div class="stage-item" data-stage="compose">
+              <span class="stage-dot">03</span>
+              <span class="stage-copy"><b>结构化生成</b><small>COMPOSE</small></span>
+            </div>
+            <div class="stage-item" data-stage="render">
+              <span class="stage-dot">04</span>
+              <span class="stage-copy"><b>渲染完成</b><small>RENDER</small></span>
+            </div>
+          </div>
+          <div class="stage-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="stageProgress"><span id="progressFill"></span></div>
+          <div class="metrics-row">
+            <div class="metric"><span>耗时</span><strong id="metricElapsed">—</strong></div>
+            <div class="metric"><span>TOKEN</span><strong id="metricTokens">—</strong></div>
+            <div class="metric"><span>估算费用</span><strong id="metricCost">—</strong></div>
+          </div>
+          <div class="status-subline">
+            <span id="statusLine">等待第一次许愿</span>
+            <span class="engine-chip" id="modelChip">DEMO ENGINE</span>
+          </div>
+        </section>
+
+        <div class="result-toolbar" id="resultToolbar" hidden>
+          <div class="view-tabs" role="tablist" aria-label="结果视图">
+            <button class="view-tab is-active" type="button" data-view="preview" role="tab" aria-selected="true">
+              <svg class="icon"><use href="#i-eye"></use></svg>实时预览
+            </button>
+            <button class="view-tab" type="button" data-view="source" role="tab" aria-selected="false">
+              <svg class="icon"><use href="#i-code"></use></svg>源码
+            </button>
+          </div>
+          <div class="result-tool-actions">
+            <button class="icon-button" id="copyButton" type="button" title="复制结果" aria-label="复制结果"><svg class="icon"><use href="#i-copy"></use></svg></button>
+            <button class="icon-button" id="exportButton" type="button" title="导出文件" aria-label="导出文件"><svg class="icon"><use href="#i-download"></use></svg></button>
+            <button class="icon-button" id="exportPngButton" type="button" title="导出 PNG" aria-label="导出 PNG" hidden><svg class="icon"><use href="#i-image"></use></svg></button>
+            <button class="icon-button" id="externalButton" type="button" title="在新窗口预览" aria-label="在新窗口预览" hidden><svg class="icon"><use href="#i-external"></use></svg></button>
+          </div>
+        </div>
+
+        <div class="result-body" id="resultBody">
+          <div class="result-empty" id="resultEmpty">
+            <div class="empty-art" aria-hidden="true">
+              <span class="empty-orbit orbit-one"></span>
+              <span class="empty-orbit orbit-two"></span>
+              <span class="empty-glyph glyph-one">Aa</span>
+              <span class="empty-glyph glyph-two">∑</span>
+              <span class="empty-glyph glyph-three">⌁</span>
+              <span class="empty-core"><svg class="icon"><use href="#i-spark"></use></svg></span>
+            </div>
+            <span class="empty-kicker">THE RESULT LIVES HERE</span>
+            <h3>你的结果，<br>会在这里长出来。</h3>
+            <p>先在左边画两笔，或从顶部加载一个灵感白板，然后点击中间任意「许愿」按钮。</p>
+            <div class="empty-path">
+              <span>画布</span><i></i><span>意图</span><i></i><span class="is-result">结果</span>
+            </div>
+          </div>
+
+          <div class="result-loading" id="resultLoading" hidden>
+            <div class="loading-art" aria-hidden="true">
+              <span class="loading-ring ring-one"></span>
+              <span class="loading-ring ring-two"></span>
+              <span class="loading-core"><svg class="icon"><use href="#i-spark"></use></svg></span>
+              <span class="loading-orbit-dot dot-one"></span>
+              <span class="loading-orbit-dot dot-two"></span>
+            </div>
+            <span class="loading-kicker">MAKING A WISH</span>
+            <h3 id="loadingTitle">正在理解你的白板…</h3>
+            <p id="loadingDetail">保留线条的手感，理解它们真正的意图。</p>
+            <div class="loading-lines"><span></span><span></span><span></span></div>
+            <button class="text-button" id="cancelGenerationButton" type="button">取消本次生成</button>
+          </div>
+
+          <div class="result-error" id="resultError" hidden>
+            <div class="error-icon"><svg class="icon"><use href="#i-alert"></use></svg></div>
+            <span class="error-kicker">THE WISH GOT STUCK</span>
+            <h3 id="errorTitle">这次没有生成成功</h3>
+            <p id="errorMessage">请稍后再试。</p>
+            <p class="error-hint" id="errorHint"></p>
+            <div class="error-actions">
+              <button class="button-primary" id="retryButton" type="button"><svg class="icon"><use href="#i-refresh"></use></svg>再试一次</button>
+              <button class="button-quiet" id="errorSecondaryButton" type="button">返回空状态</button>
+            </div>
+          </div>
+
+          <div class="preview-view" id="previewView" hidden></div>
+          <div class="source-view" id="sourceView" hidden>
+            <div class="source-head">
+              <span><i></i><span id="sourceLanguage">HTML</span> · RAW OUTPUT</span>
+              <span id="sourceMeta">通过严格清洗后展示</span>
+            </div>
+            <pre><code id="sourceCode"></code></pre>
+          </div>
+        </div>
+
+        <footer class="result-footer">
+          <div class="archive-status" id="archiveStatus">
+            <svg class="icon"><use href="#i-database"></use></svg>
+            <span>生成后自动存入 SQLite 快照库</span>
+          </div>
+          <span class="result-meta" id="resultMeta">等待输入</span>
+        </footer>
+      </aside>
+    </main>
+  </div>
+
+  <dialog class="archive-dialog" id="archiveDialog" aria-labelledby="archiveTitle">
+    <div class="archive-shell">
+      <header class="archive-head">
+        <div>
+          <div class="modal-kicker"><span>SQLITE ARCHIVE</span><i></i><span>LOCAL MEMORY</span></div>
+          <h2 id="archiveTitle">白板快照库</h2>
+          <p>每一次许愿都留档。擦掉线条，也不会擦掉结果。</p>
+        </div>
+        <div class="archive-head-right">
+          <span class="archive-total" id="archiveTotal">0 SNAPSHOTS</span>
+          <button class="dialog-close" type="button" data-close-archive aria-label="关闭快照库"><svg class="icon"><use href="#i-close"></use></svg></button>
+        </div>
+      </header>
+      <div class="archive-body">
+        <div class="archive-grid" id="archiveGrid"></div>
+        <div class="archive-loading" id="archiveLoading">
+          <span class="archive-skeleton"></span><span class="archive-skeleton"></span><span class="archive-skeleton"></span><span class="archive-skeleton"></span>
+        </div>
+        <div class="archive-empty" id="archiveEmpty" hidden>
+          <span class="archive-empty-icon"><svg class="icon"><use href="#i-history"></use></svg></span>
+          <h3>还没有被留住的愿望</h3>
+          <p>生成一次结果后，画布缩略图、结果、模式和时间会自动写进 SQLite。</p>
+        </div>
+      </div>
+      <footer class="archive-foot">
+        <span><svg class="icon"><use href="#i-lock"></use></svg> 数据保存在本地 <code>data/wishboard.db</code></span>
+        <span>恢复画布不会消耗任何 Token</span>
+      </footer>
+    </div>
+  </dialog>
+
+  <dialog class="mini-dialog" id="confirmDialog" aria-labelledby="confirmTitle">
+    <div class="mini-dialog-inner">
+      <span class="dialog-icon danger"><svg class="icon"><use href="#i-trash"></use></svg></span>
+      <span class="modal-kicker"><span id="confirmKicker">DELETE SNAPSHOT</span></span>
+      <h3 id="confirmTitle">删除这份快照？</h3>
+      <p id="confirmMessage">删除后无法恢复。画布和结果会从 SQLite 快照库中移除。</p>
+      <div class="dialog-actions">
+        <button class="button-quiet" id="confirmCancel" type="button">取消</button>
+        <button class="button-danger" id="confirmAccept" type="button">确认删除</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="mini-dialog" id="renameDialog" aria-labelledby="renameTitle">
+    <form class="mini-dialog-inner" id="renameForm">
+      <span class="dialog-icon"><svg class="icon"><use href="#i-pencil"></use></svg></span>
+      <span class="modal-kicker">RENAME SNAPSHOT</span>
+      <h3 id="renameTitle">给这段记忆起个名字</h3>
+      <label class="field-label" for="renameInput">快照标题</label>
+      <input class="text-field" id="renameInput" name="title" maxlength="120" autocomplete="off" required>
+      <div class="dialog-actions">
+        <button class="button-quiet" type="button" data-close-rename>取消</button>
+        <button class="button-primary" type="submit">保存标题</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="info-dialog" id="liveHelpDialog" aria-labelledby="liveHelpTitle">
+    <div class="info-dialog-inner">
+      <div class="info-dialog-head">
+        <span class="dialog-icon"><svg class="icon"><use href="#i-spark"></use></svg></span>
+        <button class="dialog-close" type="button" data-close-live-help aria-label="关闭"><svg class="icon"><use href="#i-close"></use></svg></button>
+      </div>
+      <span class="modal-kicker">UNLOCK LIVE MODE</span>
+      <h2 id="liveHelpTitle">让你的模型看懂画布</h2>
+      <p>DEMO 模式完全离线。要处理任意手绘并调用真实视觉模型，请在项目根目录的 <code>.env</code> 中完成三项配置，然后重启服务。</p>
+      <pre class="env-snippet"><code>DEMO_MODE=false
+OPENAI_API_KEY=
+OPENAI_BASE_URL=https://api.openai.com/v1
+OPENAI_MODEL=gpt-4o-mini</code></pre>
+      <div class="info-notes">
+        <span><i>01</i>支持任何 OpenAI 兼容的 Vision API</span>
+        <span><i>02</i>API Key 只留在服务端，不会发到浏览器</span>
+        <span><i>03</i>重启后点击顶部 LIVE 即可切换</span>
+      </div>
+      <div class="dialog-actions">
+        <button class="button-quiet" type="button" data-close-live-help>我知道了</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast-host" id="toastHost" aria-live="polite" aria-atomic="false"></div>
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>

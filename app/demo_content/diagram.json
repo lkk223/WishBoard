@@ -1,0 +1,12 @@
+{
+  "title": "订单系统 · 标准架构图",
+  "summary": "将白板上的“用户 → 网关 → 缓存 / 数据库”补全为一条可落地的读写链路，并标注缓存回源与异步处理边界。",
+  "caption": "读请求优先命中 Redis；未命中时回源订单服务。写操作通过 PostgreSQL 持久化，并由 Kafka 解耦通知与对账任务。",
+  "mermaid": "flowchart TD\n    U[\"用户 · Web / Mobile\"] -->|HTTPS| G[\"API 网关 · 鉴权 / 限流\"]\n    G -->|读| R[(\"Redis · 热点数据\")]\n    G -->|写| S[\"订单服务 · Order Service\"]\n    R -.->|缓存未命中，回源| S\n    S --> D[(\"PostgreSQL · 主从复制\")]\n    classDef data fill:#eef3e2,stroke:#9aaa75,color:#26321d,stroke-width:1.5px;\n    classDef gateway fill:#fff1cd,stroke:#b58a2e,color:#3b2b08,stroke-width:1.5px;\n    class R,D data;\n    class G gateway;",
+  "notes": [
+    "网关统一处理 TLS、鉴权与限流，业务服务不直接暴露公网。",
+    "Redis 只承载可重建的会话和热点数据，避免成为唯一事实来源。",
+    "Kafka 将通知、对账、风控从主链路剥离，失败可重试且不影响下单。",
+    "PostgreSQL 主从复制用于读扩展；异步 Worker 的状态回写需幂等。"
+  ]
+}
